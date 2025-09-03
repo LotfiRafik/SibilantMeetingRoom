@@ -1,0 +1,47 @@
+(def minimumrooms (meetings)
+
+    (var sorted-meetings-start meetings.slice())
+    (var sorted-meetings-end meetings.slice())
+
+
+    ; sort meetings by 'start' hour
+    (sorted-meetings-start.sort (#(a b) (- (get a 0) (get b 0))))
+
+    ; sort meetings by 'end' hour
+    (sorted-meetings-end.sort (#(a b) (- (get a 1) (get b 1))))
+
+    (var maxnbconflicts 0, nbconflicts 0, end-idx 0)
+    
+    (each (current-meet i) sorted-meetings-start    
+        (assign nbconflicts (+ nbconflicts 1))
+
+        (while 
+            (and (< end-idx sorted-meetings-end.length) (<= (get (get sorted-meetings-end end-idx) 1) (get current-meet 0)))
+            (assign nbconflicts (- nbconflicts 1))
+            (assign end-idx (+ end-idx 1))
+        )
+
+
+        (assign maxnbconflicts (Math.max maxnbconflicts nbconflicts))
+
+    )
+    
+
+    ; return maxnbconflicts
+    maxnbconflicts
+)
+
+
+(var testcases [
+    [ [[9, 10] [9.5, 11] [10, 11.5] [11, 12]] 2]
+    [ [[8, 9] [9, 10] [10, 11]] 1]
+    [ [[8, 12] [8, 12] [8, 12]] 3]
+    [ [] 0]
+    [ [[8, 10]] 1]
+])
+
+(each (testcase i) testcases
+    (console.assert
+    (= (get testcase 1) (minimumrooms (get testcase 0)))
+    )
+)

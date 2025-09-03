@@ -1,0 +1,66 @@
+
+(var meetings [
+    [9, 11] [8 10] [9.5 12]
+ ])
+
+(def isconflict (meet1 meet2)
+    (or 
+        (and (> (get meet1 1) (get meet2 0)) (>= (get meet2 0) (get meet1 0)))
+        (and (> (get meet2 1) (get meet1 0)) (>= (get meet1 0) (get meet2 0)))
+    )
+)
+
+(def minimumrooms (meetings)
+    ; sort meetings by 'start' hour
+    (meetings.sort (#(a b) (- (get a 0) (get b 0))))
+
+    (var maxnbconflicts 0)
+    (each (meet1 i) meetings    
+        (var group [meet1])
+
+        (each (meetj j) meetings
+            (when (< j i) 
+                (when 
+                    (isconflict meet1 meetj) 
+                    (group.push meetj)
+                )
+            )
+        )
+        (assign maxnbconflicts (Math.max maxnbconflicts group.length))
+
+        (each (meetk k) meetings
+            (when 
+                (and (> k i) (>= (get meetk 0) (get meet1 0)))
+                (var tempgroup [])
+                (each (e i) group 
+                    (when 
+                        (> (get e 1) (get meetk 0))
+                        (tempgroup.push e)
+                    )
+                )
+                (assign group tempgroup)
+                (group.push meetk)
+                (assign maxnbconflicts (Math.max maxnbconflicts group.length))
+            )
+        )
+    )
+    
+
+    ; return maxnbconflicts
+    maxnbconflicts
+)
+
+
+(var testcases [
+    [ [[9, 10] [9.5, 11] [10, 11.5] [11, 12]] 2]
+    [ [[8, 9] [9, 10] [10, 11]] 1]
+    [ [[8, 12] [8, 12] [8, 12]] 3]
+    [ [] 0]
+    [ [[8, 10]] 1]
+])
+
+(each (testcase i) testcases
+    (console.assert
+    (= (get testcase 1) (minimumrooms (get testcase 0)))
+    )
+)
